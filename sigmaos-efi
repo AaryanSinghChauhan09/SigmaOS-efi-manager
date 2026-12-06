@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# sigmaos-efi — EFI boot entry manager for SigmaOS.
+# Wraps efibootmgr(8): list/create/delete/reorder boot entries.
+# Inspired by efibootmgr(8), GNOME Disks boot menu, and rEFInd.
+#
+# Commands:
+#   sigmaos-efi list                 Boot entries + boot order
+#   sigmaos-efi next                 Set next-boot entry (BootNext)
+#   sigmaos-efi add NAME HD PART LABEL   Create entry (HD=\\\\.\\PART\\N)
+#   sigmaos-efi del NUM              Delete entry BootXXXX
+#   sigmaos-efi order NUM...         Set BootOrder
+#   -h, --help                       Show this help
+#
+# All mutations require sudo. HD format: \\.\PART\N or \\.\HD(1,GPT,...)
+# Exit code: 0 ok, 1 usage, 2 efibootmgr missing / not UEFI.
+
+set -u
+PROG="sigmaos-efi"
+EFIBOOTMGR="${SIGMAOS_EFIBOOTMGR:-efibootmgr}"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  list                          Boot entries + BootOrder/BootNext
+  next NUM                      Set BootNext to BootXXXX (one-shot)
+  add NAME HD PART LABEL        Create entry (e.g. add "SigmaOS" "\\\\.\\HD(1,GPT)" 1 "\\EFI\\vmlinuz-linux")
+  del NUM                       Delete BootXXXX
+  order NUM...                  Set BootOrder (e.g. order 0001 0002)
+  -h, --help                    Show this help
+EOF
+}
+
+have_efi() {
+    command -v "$EFIBOOTMGR" >/dev/null 2>&1 || {
+        echo "$PROG: efibootmgr not installed (sudo pacman -S efibootmgr)" >&2; return 2; }
+    [[ -d /sys/firmware/efi ]] || {
+        echo "$PROG: system is not booted in UEFI mode" >&2; return 2; }
+}
+
+cmd_list() {
+    have_efi || return 2
+    $SUDO "$EFIBOOTMGR" -v 2>&1
+}
+
+cmd_next() {
+    have_efi || return 2
+    local num="${1:-}"
+    [[ "$num" =~ ^[0-9A-Fa-f]{4}$ ]] || { echo "Usage: $PROG next 0001" >&2; return 1; }
+    $SUDO "$EFIBOOTMGR" -n "$num" && echo "BootNext: $num"
+}
+
+cmd_add() {
+    have_efi || return 2
+    local name="${1:-}" hd="${2:-}" part="${3:-}" label="${4:-}"
+    [[ -n "$name" && -n "$hd" && -n "$part" && -n "$label" ]] || {
+        echo "Usage: $PROG add NAME HD PART LABEL" >&2; return 1; }
+    $SUDO "$EFIBOOTMGR" -c -d "$hd" -p "$part" -L "$name" -l "$label" && echo "added: $name"
+}
+
+cmd_del() {
+    have_efi || return 2
+    local num="${1:-}"
+    [[ "$num" =~ ^[0-9A-Fa-f]{4}$ ]] || { echo "Usage: $PROG del 0001" >&2; return 1; }
+    $SUDO "$EFIBOOTMGR" -b "$num" -B "$num" && echo "deleted: $num"
+}
+
+cmd_order() {
+    have_efi || return 2
+    [[ $# -gt 0 ]] || { echo "Usage: $PROG order 0001 0002 ..." >&2; return 1; }
+    $SUDO "$EFIBOOTMGR" -o "$@" && echo "BootOrder: $*"
+}
+
+case "${1:-list}" in
+    list)  cmd_list ;;
+    next)  shift; cmd_next "$@" ;;
+    add)   shift; cmd_add "$@" ;;
+    del)   shift; cmd_del "$@" ;;
+    order) shift; cmd_order "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")    cmd_list ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
