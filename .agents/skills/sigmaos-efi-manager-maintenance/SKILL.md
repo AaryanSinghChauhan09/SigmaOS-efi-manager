@@ -1,6 +1,6 @@
 ---
 name: sigmaos-efi-manager-maintenance
-description: Maintain SigmaOS-efi-manager (sigmaos): EFI boot entry manager via efibootmgr.
+description: "Maintain SigmaOS-efi-manager (sigmaos): EFI boot entry manager via efibootmgr."
 ---
 
 # SigmaOS-efi-manager Maintenance & Parity Skill
