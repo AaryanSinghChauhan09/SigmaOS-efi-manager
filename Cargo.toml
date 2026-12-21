@@ -3,7 +3,7 @@ name = "sigmaos-efi-manager"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: SigmaOS-efi-manager"
+description = "EFI boot entry manager via efibootmgr."
 [[bin]]
 name = "sigmaos-efi-manager"
 path = "src/main.rs"
