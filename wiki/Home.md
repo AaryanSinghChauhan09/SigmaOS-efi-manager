@@ -4,7 +4,7 @@ EFI boot entry manager via efibootmgr.
 
 ## Overview
 
-`SigmaOS-efi-manager` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-efi-manager` — EFI boot entry manager via efibootmgr. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
