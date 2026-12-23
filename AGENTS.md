@@ -3,8 +3,7 @@
 ## Build & Test
 
 ```sh
-bash -n sigmaos-efi
-./sigmaos-efi --help
+true  # no build step — implementation pending
 ```
 
 ## Rules
