@@ -1,6 +1,7 @@
 ## SigmaOS-efi-manager
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-efi-manager — Development Plan
 - [efi-manager_Wiki](efi-manager_Wiki.md) — SigmaOS-efi-manager Component Wiki
 
 ## Fleet
