@@ -1,0 +1,1 @@
+**SigmaOS-efi-manager** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-efi-manager) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-efi-manager/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
